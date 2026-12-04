@@ -19,7 +19,7 @@ Steps:
 8. Finding the y value: plug x into the equation
 9. Fill in the boxes: find y (2 examples)
 10. On your own: find y (2 examples)
-11. All on your own: standard form, then the vertex
+11. All on your own: find a, b, c, then the vertex
 12. Notes checklist
 
 ## Student notes sheet

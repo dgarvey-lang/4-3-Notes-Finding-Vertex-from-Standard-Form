@@ -564,23 +564,20 @@ function stepYOwn(el, [a, b, c], n) {
 function stepFinal(el) {
   const a = 2, b = 8, c = -1, x = vx(a, b), y = fy(a, b, c, x);
   el.innerHTML = `<h1>All on your own</h1>
-    <div class="eq">y = 8x + 2x² − 1</div>
+    <div class="eq">${stdHTML(a, b, c)}</div>
     ${FORMULA(true)}
     <p>Find the vertex. Show all your work in your notes.</p>
     <div id="more"></div>`;
   window.__redraw = null;
   const more = el.querySelector("#more");
   more.style.cssText = "display:flex;flex-direction:column;gap:16px";
-  boxes(more, "1. Write it in standard form.",
-    `<div class="bxrow">y = ${B(0, "a")} x² + ${B(1, "b")} x + ${B(2, "c")}</div>`, [a, b, c],
-    "Put the x² term first, then the x term, then the number.",
-    "y = 2x² + 8x − 1, so a = 2, b = 8, c = −1.",
+  boxes(more, "1. What are a, b, and c?",
+    `<div class="bxrow">a = ${B(0, "a")} &nbsp; b = ${B(1, "b")} &nbsp; c = ${B(2, "c")}</div>`, [a, b, c],
+    "a is the number in front of x², b is the number in front of x, and c is the number by itself. Keep the signs.",
+    "a = 2, b = 8, c = −1.",
     () => boxes(more, "2. Find the vertex.",
-      `<p class="small muted">Use a and b from your standard form: a = 2, b = 8. Your x should be a whole number.</p>
-       <div class="bxrow">Vertex: ( ${B(0, "x")} , ${B(1, "y")} )</div>`, [x, y],
-      v => Math.abs(Math.abs(v[0]) - 0.125) < 1e-9
-        ? "If you got 1/8, you used a = 8 and b = 2. Use standard form: a = 2 and b = 8, so x = −8/4 = −2."
-        : v[0] === x ? "Your x is right. Now plug x = −2 into the equation to get y." : "x = −b/2a with a = 2 and b = 8. Then plug x into the equation to get y.",
+      `<div class="bxrow">Vertex: ( ${B(0, "x")} , ${B(1, "y")} )</div>`, [x, y],
+      v => v[0] === x ? "Your x is right. Now plug x = −2 into the equation to get y." : "x = −b/2a with a = 2 and b = 8. Then plug x into the equation to get y.",
       `x = −8 ÷ 4 = −2, and y = 2(−2)² + 8(−2) − 1 = 8 − 16 − 1 = −9. The vertex is (−2, −9).`,
       () => graphBox(more, { a, b, c, axis: true, vertex: true }, `<span>y = 2x² + 8x − 1</span><span class="ov">x = −2</span>`)));
 }
