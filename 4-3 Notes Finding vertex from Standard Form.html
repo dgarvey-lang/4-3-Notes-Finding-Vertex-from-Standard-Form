@@ -565,7 +565,7 @@ function stepFinal(el) {
   const a = 2, b = 8, c = -1, x = vx(a, b), y = fy(a, b, c, x);
   el.innerHTML = `<h1>All on your own</h1>
     <div class="eq">y = 8x + 2x² − 1</div>
-    ${FORMULA(true)}
+    <div class="formula"><span class="fx"><span>x = −<span class="cb">b</span>/2<span class="ca">a</span></span></span><span class="fy">then plug x in to find y</span></div>
     <p>Find the vertex. Show all your work in your notes.</p>
     <div id="more"></div>`;
   window.__redraw = null;
