@@ -522,10 +522,6 @@ function stepYRule(el) {
       <div><b>Negative squared</b><span>is positive: (−4)² = 16</span></div>
     </div>`;
   graphBox(el, { a: 1, b: -6, c: 5, axis: true, vertex: true }, `<span>y = x² − 6x + 5</span><span class="ov">x = 3</span>`);
-  question(el, "What is (−4)²?", ["−16", "16", "−8", "8"], "16", "(−4)(−4) = 16. A negative times a negative is positive.",
-    () => question(el, "What is 2(−3)²?", ["−18", "18", "36"], "18", "Square first: (−3)² = 9. Then 2 × 9 = 18.", null,
-      "Not quite. Square first, then multiply by 2."),
-    "Not quite. (−4)² means (−4)(−4).");
 }
 
 // plug-in boxes: y = a(x)² + b(x) + c
