@@ -154,11 +154,14 @@ html, body { overflow-x: clip; }
 .tag { display: inline-block; font-family: var(--display); font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 3px 10px; align-self: flex-start; }
 .vbig { font-family: var(--display); font-weight: 700; font-size: 26px; color: var(--good); text-align: center; }
 /* scientific calculator */
-.calc-open { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 50;
+.tools { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 50;
+  display: flex; gap: 10px; flex-wrap: wrap; justify-content: flex-end; }
+.calc-open {
   background: var(--accent); color: var(--paper); border: 0; border-radius: 999px; padding: 12px 18px; font-family: var(--display); font-weight: 500; font-size: 16px;
   box-shadow: 0 4px 14px rgba(0,0,0,.18); display: flex; align-items: center; gap: 8px; }
 .calc-open svg { width: 20px; height: 20px; }
-.calc { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 60;
+.calc-open.wb-open { background: var(--paper); color: var(--ink); border: 1px solid var(--line); }
+.calc { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 80;
   width: min(340px, calc(100vw - 32px)); background: var(--paper); border: 1px solid var(--line); border-radius: 14px; padding: 12px;
   box-shadow: 0 10px 30px rgba(0,0,0,.22); display: flex; flex-direction: column; gap: 10px; }
 .calc-top { display: flex; justify-content: space-between; align-items: center; }
@@ -178,7 +181,20 @@ html, body { overflow-x: clip; }
 .calc-keys .eqk { background: var(--accent); color: var(--paper); border-color: var(--accent); font-weight: 700; }
 .calc-keys .clr { color: var(--bad); }
 .calc-deg { font-size: 12px; color: var(--muted); }
-@media print { .calc, .calc-open { display: none !important; } }
+@media print { .calc, .tools, .wb { display: none !important; } }
+/* whiteboard */
+.wb { position: fixed; inset: 0; z-index: 70; background: var(--bg); display: flex; flex-direction: column; }
+.wb-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--paper); border-bottom: 1px solid var(--line); }
+.wb-bar b { font-family: var(--display); font-size: 16px; margin-right: 4px; }
+.wb-eq { font-family: var(--display); font-weight: 500; font-size: 18px; color: var(--muted); flex: 1 1 200px; min-width: 0; }
+.wb-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
+.wb-bar button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 8px; padding: 7px 12px; font-family: var(--display); font-size: 15px; }
+.wb-bar button[aria-pressed="true"] { border: 2px solid var(--accent); background: var(--accent-soft); }
+.wb-sw { width: 34px; height: 34px; padding: 0 !important; display: grid; place-items: center; }
+.wb-sw span { width: 18px; height: 18px; border-radius: 50%; display: block; }
+.wb-done { background: var(--accent) !important; color: var(--paper) !important; border-color: var(--accent) !important; }
+.wb canvas { flex: 1; width: 100%; min-height: 0; touch-action: none; cursor: crosshair; display: block; }
 .wrap { padding-bottom: 90px; }
 </style>
 </head>
@@ -196,10 +212,32 @@ html, body { overflow-x: clip; }
   </div>
 </div>
 
+<div class="tools">
+<button class="calc-open wb-open" id="wbOpen" aria-expanded="false" aria-controls="wb">
+  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="2" y="4" width="20" height="13" rx="2"/><path d="M12 17v4M8 21h8M6 13l3-4 3 3 4-5"/></svg>
+  Whiteboard
+</button>
 <button class="calc-open" id="calcOpen" aria-expanded="false" aria-controls="calc">
   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="2" width="16" height="20" rx="2"/><path d="M8 6h8M8 11h.01M12 11h.01M16 11h.01M8 15h.01M12 15h.01M16 15h.01M8 19h.01M12 19h4"/></svg>
   Calculator
 </button>
+</div>
+<div class="wb" id="wb" role="dialog" aria-label="Whiteboard" hidden>
+  <div class="wb-bar">
+    <b>Whiteboard</b>
+    <span class="wb-eq" id="wbEq"></span>
+    <div class="wb-group" id="wbColors"></div>
+    <div class="wb-group">
+      <button id="wbPen" aria-pressed="true">Pen</button>
+      <button id="wbErase" aria-pressed="false">Eraser</button>
+      <button id="wbUndo">Undo</button>
+      <button id="wbCalc">Calculator</button>
+      <button id="wbClear">Clear</button>
+      <button id="wbClose" class="wb-done">Done</button>
+    </div>
+  </div>
+  <canvas id="wbCv" aria-label="Drawing area"></canvas>
+</div>
 <div class="calc" id="calc" role="dialog" aria-label="Scientific calculator" hidden>
   <div class="calc-top"><b>Scientific calculator</b><button class="calc-x" id="calcClose" aria-label="Close calculator">×</button></div>
   <div class="calc-screen">
@@ -690,6 +728,71 @@ new MutationObserver(() => window.__redraw && window.__redraw()).observe(documen
   }
   openB.onclick = () => toggle(true);
   document.getElementById("calcClose").onclick = () => toggle(false);
+})();
+
+// ---------- whiteboard ----------
+(() => {
+  const wb = document.getElementById("wb"), openB = document.getElementById("wbOpen"), cv = document.getElementById("wbCv"),
+    eqEl = document.getElementById("wbEq"), colorsEl = document.getElementById("wbColors"),
+    penB = document.getElementById("wbPen"), eraseB = document.getElementById("wbErase");
+  const COLORS = [["Black", "--ink"], ["Blue", "--accent"], ["Red", "--bad"], ["Green", "--good"]];
+  let color = "--ink", erasing = false, strokes = [], cur = null;
+  COLORS.forEach(([name, v], i) => {
+    const b = document.createElement("button"); b.className = "wb-sw"; b.setAttribute("aria-label", name + " pen");
+    b.setAttribute("aria-pressed", i === 0); b.innerHTML = `<span style="background:var(${v})"></span>`;
+    b.onclick = () => { color = v; setErase(false); [...colorsEl.children].forEach(x => x.setAttribute("aria-pressed", x === b)); };
+    colorsEl.appendChild(b);
+  });
+  function setErase(on) { erasing = on; eraseB.setAttribute("aria-pressed", on); penB.setAttribute("aria-pressed", !on); }
+  penB.onclick = () => setErase(false); eraseB.onclick = () => setErase(true);
+  function size() {
+    const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+    cv.width = Math.max(1, r.width * dpr); cv.height = Math.max(1, r.height * dpr);
+    cv.getContext("2d").setTransform(dpr, 0, 0, dpr, 0, 0); redraw();
+  }
+  function paint(g, st) {
+    const p = st.pts; if (!p.length) return;
+    g.globalCompositeOperation = st.erase ? "destination-out" : "source-over";
+    g.strokeStyle = g.fillStyle = st.erase ? "#000" : css(st.color); g.lineWidth = st.erase ? 28 : 3.5;
+    g.lineCap = g.lineJoin = "round";
+    if (p.length === 1) { g.beginPath(); g.arc(p[0][0], p[0][1], g.lineWidth / 2, 0, 7); g.fill(); return; }
+    g.beginPath(); g.moveTo(p[0][0], p[0][1]);
+    for (let i = 1; i < p.length - 1; i++) { const mx = (p[i][0] + p[i + 1][0]) / 2, my = (p[i][1] + p[i + 1][1]) / 2; g.quadraticCurveTo(p[i][0], p[i][1], mx, my); }
+    const l = p[p.length - 1]; g.lineTo(l[0], l[1]); g.stroke();
+  }
+  function redraw() {
+    const g = cv.getContext("2d"), r = cv.getBoundingClientRect();
+    g.globalCompositeOperation = "source-over"; g.clearRect(0, 0, r.width, r.height);
+    strokes.forEach(st => paint(g, st));
+  }
+  const pos = e => { const r = cv.getBoundingClientRect(); return [e.clientX - r.left, e.clientY - r.top]; };
+  cv.addEventListener("pointerdown", e => {
+    e.preventDefault(); cv.setPointerCapture(e.pointerId);
+    cur = { color, erase: erasing, pts: [pos(e)] }; strokes.push(cur); redraw();
+  });
+  cv.addEventListener("pointermove", e => {
+    if (!cur) return;
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [e];
+    evs.forEach(ev => cur.pts.push(pos(ev))); redraw();
+  });
+  const end = () => { cur = null; };
+  cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
+  document.getElementById("wbUndo").onclick = () => { strokes.pop(); redraw(); };
+  document.getElementById("wbClear").onclick = () => { if (!strokes.length || confirm("Clear the whiteboard?")) { strokes = []; redraw(); } };
+  function toggle(show) {
+    wb.hidden = !show; openB.setAttribute("aria-expanded", show); document.body.style.overflow = show ? "hidden" : "";
+    if (show) {
+      const eq = document.querySelector("#step .eq");
+      eqEl.textContent = eq ? eq.textContent.replace(/\s+/g, " ").trim() : "";
+      requestAnimationFrame(size);
+    } else openB.focus();
+  }
+  openB.onclick = () => toggle(true);
+  document.getElementById("wbCalc").onclick = () => document.getElementById("calcOpen").click();
+  document.getElementById("wbClose").onclick = () => toggle(false);
+  document.addEventListener("keydown", e => { if (e.key === "Escape" && !wb.hidden) toggle(false); });
+  window.addEventListener("resize", () => { if (!wb.hidden) size(); });
+  new MutationObserver(() => { if (!wb.hidden) redraw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 })();
 
 go(0);
