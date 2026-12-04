@@ -26,3 +26,8 @@ Steps:
 
 - `4-3 Notes Finding Vertex from Standard Form - Student.pdf`: a 4-page fill-in sheet that follows the lesson
 - `4-3 Notes Finding Vertex from Standard Form - Answer Key.pdf`: the same sheet with answers and graphs
+
+## Practice
+
+- `4-3 Practice - Student.pdf`: 10 practice questions (standard form, finding x, finding the vertex)
+- `4-3 Practice - Answer Key.pdf`: answers with work shown
