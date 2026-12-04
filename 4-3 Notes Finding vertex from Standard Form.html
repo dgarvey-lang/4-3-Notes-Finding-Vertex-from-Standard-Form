@@ -464,13 +464,13 @@ function stepYRule(el) {
     <div class="work"><span class="tag">Example</span>
       <div>${stdHTML(1, -6, 5)} &nbsp;<span class="lbl">and we found x = 3</span></div>
       <div>y = (3)² − 6(3) + 5</div>
-      <div>y = 9 − 18 + 5</div>
+      <span class="lbl">Type the whole right side into your calculator, with the parentheses.</span>
       <div>y = <span class="ans">−4</span></div>
       <div class="vbig">Vertex: (3, −4)</div>
     </div>
     <div class="rule">
       <div><b>Use parentheses</b><span>put x in parentheses when you plug it in</span></div>
-      <div><b>Square first</b><span>then multiply, then add and subtract</span></div>
+      <div><b>Use your calculator</b><span>type it in exactly as written, then press =. Tap the Calculator button at the bottom.</span></div>
       <div><b>Negative squared</b><span>is positive: (−4)² = 16</span></div>
     </div>`;
   graphBox(el, { a: 1, b: -6, c: 5, axis: true, vertex: true }, `<span>y = x² − 6x + 5</span><span class="ov">x = 3</span>`);
@@ -486,28 +486,27 @@ function stepYBoxes(el, [a, b, c], n) {
   const coefA = a === 1 ? "" : a === -1 ? "−" : M(a), bSign = b < 0 ? "−" : "+", bAbs = Math.abs(b);
   el.innerHTML = `<h1>Fill in the boxes ${n} of 2: find y</h1>
     <div class="eq">${stdHTML(a, b, c)}</div>
-    <p>You found <b>x = ${M(x)}</b>. Plug it in to find y.</p>`;
+    <p>You found <b>x = ${M(x)}</b>. Plug it in, then use your calculator to find y.</p>`;
   window.__redraw = null;
   boxes(el, "Find the y value of the vertex.",
-    `<p class="small muted">Type each part with its sign, like −32.</p>
+    `<p class="small muted">Fill in x, then type the whole line into the calculator.</p>
      <div class="bxrow">y = ${coefA}( ${B(0, "x")} )² ${bSign} ${bAbs}( ${B(1, "x")} ) ${c < 0 ? "−" : "+"} ${Math.abs(c)}</div>
-     <div class="bxrow">y = ${B(2, "first term")} + ${B(3, "second term")} ${c < 0 ? "−" : "+"} ${Math.abs(c)}</div>
-     <div class="bxrow">y = ${B(4, "y")}</div>
-     <div class="bxrow">Vertex: ( ${M(x)} , ${B(5, "vertex y")} )</div>`,
-    [x, x, a * x * x, b * x, y, y],
-    `Put ${M(x)} in both boxes on the first line. Then ${coefA || ""}(${M(x)})² = ? and ${M(b)} × ${M(x)} = ? Square first!`,
-    `y = ${M(a * x * x)} + ${b * x < 0 ? "(" + M(b * x) + ")" : M(b * x)} ${c < 0 ? "−" : "+"} ${Math.abs(c)} = ${M(y)}. The vertex is (${M(x)}, ${M(y)}).`);
+     <div class="bxrow">y = ${B(2, "y")}</div>
+     <div class="bxrow">Vertex: ( ${M(x)} , ${B(3, "vertex y")} )</div>`,
+    [x, x, y, y],
+    `Put ${M(x)} in both boxes on the first line. Then type ${coefA}(${M(x)})² ${bSign} ${bAbs}(${M(x)}) ${c < 0 ? "−" : "+"} ${Math.abs(c)} into the calculator, with the parentheses.`,
+    `y = ${a === 1 ? "" : a === -1 ? "−" : M(a)}(${M(x)})² ${b < 0 ? "−" : "+"} ${Math.abs(b)}(${M(x)}) ${c < 0 ? "−" : "+"} ${Math.abs(c)} = ${M(y)}. The vertex is (${M(x)}, ${M(y)}).`);
 }
 
 function stepYOwn(el, [a, b, c], n) {
   const x = vx(a, b), y = fy(a, b, c, x);
   el.innerHTML = `<h1>On your own ${n} of 2: find y</h1>
     <div class="eq">${stdHTML(a, b, c)}</div>
-    <p>You found <b>x = ${M(x)}</b>. Plug it in to find y. Show your work in your notes.</p>`;
+    <p>You found <b>x = ${M(x)}</b>. Plug it in and use your calculator to find y. Show your work in your notes.</p>`;
   window.__redraw = null;
   boxes(el, "What is the vertex?", `<div class="bxrow">Vertex: ( ${M(x)} , ${B(0, "y")} )</div>`, [y],
-    `Plug in x = ${M(x)}: y = ${a === 1 ? "" : a === -1 ? "−" : M(a)}(${M(x)})² ${b < 0 ? "−" : "+"} ${Math.abs(b)}(${M(x)}) ${c < 0 ? "−" : "+"} ${Math.abs(c)}. Square first!`,
-    `y = ${M(a * x * x)} + ${b * x < 0 ? "(" + M(b * x) + ")" : M(b * x)} ${c < 0 ? "−" : "+"} ${Math.abs(c)} = ${M(y)}. The vertex is (${M(x)}, ${M(y)}).`);
+    `Plug in x = ${M(x)}: y = ${a === 1 ? "" : a === -1 ? "−" : M(a)}(${M(x)})² ${b < 0 ? "−" : "+"} ${Math.abs(b)}(${M(x)}) ${c < 0 ? "−" : "+"} ${Math.abs(c)}. Type it into the calculator with the parentheses.`,
+    `y = ${a === 1 ? "" : a === -1 ? "−" : M(a)}(${M(x)})² ${b < 0 ? "−" : "+"} ${Math.abs(b)}(${M(x)}) ${c < 0 ? "−" : "+"} ${Math.abs(c)} = ${M(y)}. The vertex is (${M(x)}, ${M(y)}).`);
 }
 
 // ---------- Part 6: all on your own ----------
