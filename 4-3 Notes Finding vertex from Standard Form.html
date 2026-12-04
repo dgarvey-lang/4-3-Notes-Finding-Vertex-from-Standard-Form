@@ -568,7 +568,8 @@ function stepFinal(el) {
     "Put the x² term first, then the x term, then the number.",
     "y = 2x² + 8x − 1, so a = 2, b = 8, c = −1.",
     () => boxes(more, "2. Find the vertex.",
-      `<div class="bxrow">Vertex: ( ${B(0, "x")} , ${B(1, "y")} )</div>`, [x, y],
+      `<div class="bxrow">x = <span class="frac"><span>−b</span><span>2a</span></span> &nbsp;<span class="small muted" style="font-family:var(--body)">then plug x in to find y</span></div>
+       <div class="bxrow">Vertex: ( ${B(0, "x")} , ${B(1, "y")} )</div>`, [x, y],
       "x = −b / 2a. Then plug x into the equation to get y.",
       `x = −8 ÷ 4 = −2, and y = 2(−2)² + 8(−2) − 1 = 8 − 16 − 1 = −9. The vertex is (−2, −9).`,
       () => graphBox(more, { a, b, c, axis: true, vertex: true }, `<span>y = 2x² + 8x − 1</span><span class="ov">x = −2</span>`)));
