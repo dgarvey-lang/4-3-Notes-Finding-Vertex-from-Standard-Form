@@ -183,18 +183,27 @@ html, body { overflow-x: clip; }
 .calc-deg { font-size: 12px; color: var(--muted); }
 @media print { .calc, .tools, .wb { display: none !important; } }
 /* whiteboard */
-.wb { position: fixed; inset: 0; z-index: 70; background: var(--bg); display: flex; flex-direction: column; }
-.wb-bar { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; padding: 10px max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  background: var(--paper); border-bottom: 1px solid var(--line); }
-.wb-bar b { font-family: var(--display); font-size: 16px; margin-right: 4px; }
-.wb-eq { font-family: var(--display); font-weight: 500; font-size: 18px; color: var(--muted); flex: 1 1 200px; min-width: 0; }
-.wb-group { display: flex; gap: 6px; align-items: center; flex-wrap: wrap; }
-.wb-bar button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 8px; padding: 7px 12px; font-family: var(--display); font-size: 15px; }
+.wb { position: fixed; z-index: 70; background: var(--paper); display: flex; flex-direction: column; overflow: hidden;
+  border: 1px solid var(--line); box-shadow: 0 10px 30px rgba(0,0,0,.22);
+  left: 0; right: 0; bottom: 0; height: 46vh; border-radius: 14px 14px 0 0; }
+@media (min-width: 700px) {
+  .wb { left: auto; right: 16px; top: 70px; bottom: auto; width: 480px; height: 400px; border-radius: 14px;
+    resize: both; min-width: 300px; min-height: 260px; max-width: calc(100vw - 32px); max-height: calc(100vh - 32px); }
+  .wb-head { cursor: move; }
+}
+body.wb-on .wrap { padding-bottom: 50vh; }
+@media (min-width: 700px) { body.wb-on .wrap { padding-bottom: 90px; } }
+.wb-head { display: flex; align-items: center; gap: 8px; padding: 8px 10px 4px 14px; user-select: none; touch-action: none; }
+.wb-head b { font-family: var(--display); font-size: 15px; }
+.wb-eq { font-family: var(--display); font-weight: 500; font-size: 15px; color: var(--muted); flex: 1; min-width: 0; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.wb-x { background: transparent; border: 1px solid var(--line); color: var(--ink); border-radius: 8px; width: 32px; height: 32px; font-size: 18px; line-height: 1; flex: none; }
+.wb-bar { display: flex; align-items: center; gap: 5px; flex-wrap: wrap; padding: 4px 10px 8px; border-bottom: 1px solid var(--line); }
+.wb-bar button { border: 1px solid var(--line); background: var(--paper); color: var(--ink); border-radius: 8px; padding: 5px 9px; font-family: var(--display); font-size: 13px; }
 .wb-bar button[aria-pressed="true"] { border: 2px solid var(--accent); background: var(--accent-soft); }
-.wb-sw { width: 34px; height: 34px; padding: 0 !important; display: grid; place-items: center; }
-.wb-sw span { width: 18px; height: 18px; border-radius: 50%; display: block; }
-.wb-done { background: var(--accent) !important; color: var(--paper) !important; border-color: var(--accent) !important; }
-.wb canvas { flex: 1; width: 100%; min-height: 0; touch-action: none; cursor: crosshair; display: block; }
+.wb-sw { width: 28px; height: 28px; padding: 0 !important; display: grid; place-items: center; }
+.wb-sw span { width: 15px; height: 15px; border-radius: 50%; display: block; }
+.wb-sep { width: 1px; height: 22px; background: var(--line); margin: 0 2px; }
+.wb canvas { flex: 1; width: 100%; min-height: 0; touch-action: none; cursor: crosshair; display: block; background: var(--paper); }
 .wrap { padding-bottom: 90px; }
 </style>
 </head>
@@ -223,18 +232,19 @@ html, body { overflow-x: clip; }
 </button>
 </div>
 <div class="wb" id="wb" role="dialog" aria-label="Whiteboard" hidden>
-  <div class="wb-bar">
+  <div class="wb-head" id="wbHead">
     <b>Whiteboard</b>
     <span class="wb-eq" id="wbEq"></span>
-    <div class="wb-group" id="wbColors"></div>
-    <div class="wb-group">
-      <button id="wbPen" aria-pressed="true">Pen</button>
-      <button id="wbErase" aria-pressed="false">Eraser</button>
-      <button id="wbUndo">Undo</button>
-      <button id="wbCalc">Calculator</button>
-      <button id="wbClear">Clear</button>
-      <button id="wbClose" class="wb-done">Done</button>
-    </div>
+    <button id="wbClose" class="wb-x" aria-label="Close whiteboard">×</button>
+  </div>
+  <div class="wb-bar">
+    <span id="wbColors" style="display:contents"></span>
+    <span class="wb-sep" aria-hidden="true"></span>
+    <button id="wbPen" aria-pressed="true">Pen</button>
+    <button id="wbErase" aria-pressed="false">Eraser</button>
+    <button id="wbUndo">Undo</button>
+    <button id="wbClear">Clear</button>
+    <button id="wbCalc">Calculator</button>
   </div>
   <canvas id="wbCv" aria-label="Drawing area"></canvas>
 </div>
@@ -779,19 +789,38 @@ new MutationObserver(() => window.__redraw && window.__redraw()).observe(documen
   cv.addEventListener("pointerup", end); cv.addEventListener("pointercancel", end);
   document.getElementById("wbUndo").onclick = () => { strokes.pop(); redraw(); };
   document.getElementById("wbClear").onclick = () => { if (!strokes.length || confirm("Clear the whiteboard?")) { strokes = []; redraw(); } };
-  function toggle(show) {
-    wb.hidden = !show; openB.setAttribute("aria-expanded", show); document.body.style.overflow = show ? "hidden" : "";
-    if (show) {
-      const eq = document.querySelector("#step .eq");
-      eqEl.textContent = eq ? eq.textContent.replace(/\s+/g, " ").trim() : "";
-      requestAnimationFrame(size);
-    } else openB.focus();
+  function showEq() {
+    const eq = document.querySelector("#step .eq");
+    eqEl.textContent = eq ? eq.textContent.replace(/\s+/g, " ").trim() : "";
   }
+  new MutationObserver(() => { if (!wb.hidden) showEq(); }).observe(document.getElementById("step"), { childList: true });
+  function toggle(show) {
+    wb.hidden = !show; openB.setAttribute("aria-expanded", show); document.body.classList.toggle("wb-on", show);
+    if (show) { showEq(); requestAnimationFrame(size); } else openB.focus();
+  }
+  // resize the drawing area when the window is resized (drag the corner on a computer)
+  new ResizeObserver(() => { if (!wb.hidden) size(); }).observe(cv);
+  // drag the window by its title bar (computers / tablets)
+  const head = document.getElementById("wbHead"), wide = matchMedia("(min-width: 700px)");
+  let drag = null;
+  head.addEventListener("pointerdown", e => {
+    if (!wide.matches || e.target.closest("button")) return;
+    const r = wb.getBoundingClientRect(); drag = { dx: e.clientX - r.left, dy: e.clientY - r.top };
+    head.setPointerCapture(e.pointerId);
+  });
+  head.addEventListener("pointermove", e => {
+    if (!drag) return;
+    const r = wb.getBoundingClientRect();
+    const x = Math.min(Math.max(0, e.clientX - drag.dx), innerWidth - r.width), y = Math.min(Math.max(0, e.clientY - drag.dy), innerHeight - 40);
+    wb.style.left = x + "px"; wb.style.top = y + "px"; wb.style.right = "auto";
+  });
+  const stop = () => { drag = null; };
+  head.addEventListener("pointerup", stop); head.addEventListener("pointercancel", stop);
+  wide.addEventListener("change", () => { wb.style.left = wb.style.top = wb.style.right = wb.style.width = wb.style.height = ""; });
   openB.onclick = () => toggle(true);
   document.getElementById("wbCalc").onclick = () => document.getElementById("calcOpen").click();
   document.getElementById("wbClose").onclick = () => toggle(false);
   document.addEventListener("keydown", e => { if (e.key === "Escape" && !wb.hidden) toggle(false); });
-  window.addEventListener("resize", () => { if (!wb.hidden) size(); });
   new MutationObserver(() => { if (!wb.hidden) redraw(); }).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
 })();
 

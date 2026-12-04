@@ -4,7 +4,7 @@ An interactive, step-by-step lesson on standard form y = ax² + bx + c and findi
 
 **Student link:** https://dgarvey-lang.github.io/4-3-Notes-Finding-Vertex-from-Standard-Form/
 
-The lesson has **Whiteboard** and **Calculator** buttons (bottom right): a full-screen whiteboard for scratch work and a scientific calculator.
+The lesson has **Whiteboard** and **Calculator** buttons (bottom right): a small whiteboard window for scratch work (drag it by its title bar, resize it from the corner) and a scientific calculator.
 
 You can also open `4-3 Notes Finding vertex from Standard Form.html` directly in a browser.
 
