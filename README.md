@@ -2,7 +2,7 @@
 
 An interactive, step-by-step lesson on standard form y = ax² + bx + c and finding the vertex with x = −b / 2a, then plugging x in to find y.
 
-**Student link:** https://dgarvey-lang.github.io/4-3-Notes-Finding-vertex-from-Standard-Form/
+**Student link:** https://dgarvey-lang.github.io/4-3-Notes-Finding-Vertex-from-Standard-Form/
 
 The lesson has a **Calculator** button (bottom right) that opens a scientific calculator.
 
