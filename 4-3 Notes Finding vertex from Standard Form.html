@@ -152,6 +152,10 @@ html, body { overflow-x: clip; }
 .isit { display: grid; gap: 4px; }
 .isit .q h2 { font-size: 21px; }
 .tag { display: inline-block; font-family: var(--display); font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 3px 10px; align-self: flex-start; }
+.formula { align-self: center; background: var(--accent-soft); border-radius: 10px; padding: 10px 18px; display: flex; align-items: center; gap: 14px; flex-wrap: wrap; justify-content: center; }
+.formula .fx { font-family: var(--display); font-size: 22px; display: flex; align-items: center; gap: 8px; }
+.formula .fx .frac > span:first-child { border-bottom-width: 2px; }
+.formula .fy { font-size: 15px; color: var(--muted); }
 .vbig { font-family: var(--display); font-weight: 700; font-size: 26px; color: var(--good); text-align: center; }
 /* scientific calculator */
 .tools { position: fixed; right: max(16px, env(safe-area-inset-right, 0px)); bottom: max(16px, env(safe-area-inset-bottom, 0px)); z-index: 50;
@@ -280,6 +284,8 @@ function stdHTML(a, b, c, color = true) {
 const vx = (a, b) => -b / (2 * a);
 const fy = (a, b, c, x) => a * x * x + b * x + c;
 const B = (i, label) => `<input data-i="${i}" inputmode="text" autocomplete="off" aria-label="${label}">`;
+
+const FORMULA = (withY) => `<div class="formula"><span class="fx">x = <span class="frac"><span>−<span class="cb">b</span></span><span>2<span class="ca">a</span></span></span></span>${withY ? `<span class="fy">then plug x in to find y</span>` : ""}</div>`;
 
 // ---------- graph ----------
 // o: { a, b, c, axis: true, vertex: true }
@@ -498,7 +504,8 @@ function stepXOwn(el, [a, b, c], n) {
   const x = vx(a, b);
   el.innerHTML = `<h1>On your own ${n} of 2: find x</h1>
     <div class="eq">${stdHTML(a, b, c)}</div>
-    <p class="muted">Use x = −b / 2a. Show your work in your notes.</p>`;
+    ${FORMULA(false)}
+    <p class="muted">Show your work in your notes.</p>`;
   window.__redraw = null;
   boxes(el, "What is the x value of the vertex?", `<div class="bxrow">x = ${B(0, "x")}</div>`, [x],
     `Find a and b first. Then x = (opposite of b) ÷ (2 × a). Here a = ${M(a)}.`,
@@ -558,6 +565,7 @@ function stepFinal(el) {
   const a = 2, b = 8, c = -1, x = vx(a, b), y = fy(a, b, c, x);
   el.innerHTML = `<h1>All on your own</h1>
     <div class="eq">y = 8x + 2x² − 1</div>
+    ${FORMULA(true)}
     <p>Find the vertex. Show all your work in your notes.</p>
     <div id="more"></div>`;
   window.__redraw = null;
@@ -568,8 +576,7 @@ function stepFinal(el) {
     "Put the x² term first, then the x term, then the number.",
     "y = 2x² + 8x − 1, so a = 2, b = 8, c = −1.",
     () => boxes(more, "2. Find the vertex.",
-      `<div class="bxrow">x = <span class="frac"><span>−b</span><span>2a</span></span> &nbsp;<span class="small muted" style="font-family:var(--body)">then plug x in to find y</span></div>
-       <div class="bxrow">Vertex: ( ${B(0, "x")} , ${B(1, "y")} )</div>`, [x, y],
+      `<div class="bxrow">Vertex: ( ${B(0, "x")} , ${B(1, "y")} )</div>`, [x, y],
       "x = −b / 2a. Then plug x into the equation to get y.",
       `x = −8 ÷ 4 = −2, and y = 2(−2)² + 8(−2) − 1 = 8 − 16 − 1 = −9. The vertex is (−2, −9).`,
       () => graphBox(more, { a, b, c, axis: true, vertex: true }, `<span>y = 2x² + 8x − 1</span><span class="ov">x = −2</span>`)));
