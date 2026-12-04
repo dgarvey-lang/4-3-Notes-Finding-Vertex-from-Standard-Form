@@ -1,0 +1,551 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>4-3 Notes Finding Vertex from Standard Form</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Lexend:wght@500;700&family=Atkinson+Hyperlegible:wght@400;700&display=swap">
+<style>
+/* Layout: one centered column, one step at a time, worked examples and fill-in boxes */
+:root {
+  --bg: #f3f6f8;
+  --paper: #ffffff;
+  --ink: #1d2a33;
+  --muted: #5b6b76;
+  --grid: #e1e8ed;
+  --axis: #8a9aa5;
+  --parent: #a3b1ba;
+  --accent: #1f6fd1;
+  --accent-soft: #e3eefb;
+  --good: #1f8a4c;
+  --good-soft: #e2f4e9;
+  --bad: #b8432f;
+  --bad-soft: #fbe7e3;
+  --line: #d3dce2;
+  --balloon: #f2667a;
+  --balloon-edge: #c23a50;
+  --hand: #f3d2b3;
+  --over: #d9822b;
+  --up: #7a4fd0;
+  --display: "Lexend", system-ui, sans-serif;
+  --body: "Atkinson Hyperlegible", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #12181d; --paper: #1a232a; --ink: #e6edf2; --muted: #9aaab5; --grid: #26323b; --axis: #5d6f7b;
+  --parent: #5f707b; --accent: #6aa8f5; --accent-soft: #1d3149; --good: #5cc98a; --good-soft: #17352a;
+  --bad: #f08a76; --bad-soft: #3d221d; --line: #2c3a44; --balloon: #e8566c; --balloon-edge: #ffa3b0; --hand: #c9a487; --over: #f0a65a; --up: #ad8cf2; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #12181d; --paper: #1a232a; --ink: #e6edf2; --muted: #9aaab5; --grid: #26323b; --axis: #5d6f7b;
+  --parent: #5f707b; --accent: #6aa8f5; --accent-soft: #1d3149; --good: #5cc98a; --good-soft: #17352a;
+  --bad: #f08a76; --bad-soft: #3d221d; --line: #2c3a44; --balloon: #e8566c; --balloon-edge: #ffa3b0; --hand: #c9a487; --over: #f0a65a; --up: #ad8cf2; color-scheme: dark }
+
+* { box-sizing: border-box; }
+body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 17px; line-height: 1.5; }
+.wrap { max-width: 720px; margin: 0 auto; padding-block: 20px 48px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  display: flex; flex-direction: column; gap: 18px; }
+header { display: flex; justify-content: space-between; align-items: center; gap: 12px; flex-wrap: wrap; }
+.lesson { font-family: var(--display); font-weight: 700; font-size: 15px; color: var(--muted); letter-spacing: .04em; text-transform: uppercase; }
+.dots { display: flex; gap: 6px; }
+.dot { width: 10px; height: 10px; border-radius: 50%; background: var(--line); border: 0; padding: 0; cursor: pointer; }
+.dot.on { background: var(--accent); }
+.dot.done { background: var(--good); }
+h1 { font-family: var(--display); font-size: clamp(24px, 5vw, 32px); line-height: 1.2; margin: 0; text-wrap: balance; }
+p { margin: 0; max-width: 62ch; }
+.muted { color: var(--muted); }
+.eq { font-family: var(--display); font-weight: 500; font-size: clamp(22px, 5vw, 30px); text-align: center; padding: 6px 0; }
+.eq .a { color: var(--accent); }
+.graph { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 8px; }
+canvas { display: block; width: 100%; aspect-ratio: 1 / 1; max-width: 100%; max-width: 560px; margin: 0 auto; }
+.legend { display: flex; gap: 18px; justify-content: center; font-size: 14px; color: var(--muted); flex-wrap: wrap; padding-top: 4px; }
+.legend span::before { content: ""; display: inline-block; width: 18px; height: 0; border-top: 3px solid var(--accent); vertical-align: middle; margin-right: 6px; }
+.legend .par::before { border-top: 3px dashed var(--parent); }
+.ctrl { display: flex; flex-direction: column; gap: 6px; }
+.ctrl label { font-weight: 700; }
+input[type=range] { width: 100%; accent-color: var(--accent); height: 28px; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+.chips .lbl { font-size: 14px; color: var(--muted); margin-right: 2px; }
+button { font: inherit; cursor: pointer; }
+.chip { background: var(--accent-soft); color: var(--ink); border: 1px solid transparent; border-radius: 999px; padding: 6px 14px; font-family: var(--display); font-size: 15px; }
+.chip:hover { border-color: var(--accent); }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
+.q { border-top: 1px solid var(--line); padding-top: 16px; display: flex; flex-direction: column; gap: 10px; }
+.q h2 { font-family: var(--display); font-size: 19px; margin: 0; font-weight: 700; }
+.opts { display: flex; flex-wrap: wrap; gap: 8px; }
+.opt { background: var(--paper); color: var(--ink); border: 2px solid var(--line); border-radius: 8px; padding: 8px 16px; }
+.opt:hover { border-color: var(--accent); }
+.opt.right { border-color: var(--good); background: var(--good-soft); }
+.opt.wrong { border-color: var(--bad); background: var(--bad-soft); }
+.fb { min-height: 1.5em; font-weight: 700; }
+.fb.right { color: var(--good); }
+.fb.wrong { color: var(--bad); }
+.nav { display: flex; justify-content: space-between; gap: 12px; padding-top: 8px; }
+.btn { background: var(--accent); color: var(--paper); border: 0; border-radius: 8px; padding: 10px 22px; font-family: var(--display); font-weight: 500; }
+.btn.ghost { background: transparent; color: var(--ink); border: 1px solid var(--line); }
+.btn:disabled { opacity: .35; cursor: default; }
+.rule { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: grid; gap: 8px; }
+.rule div { display: flex; gap: 10px; flex-wrap: wrap; }
+.rule b { font-family: var(--display); min-width: 9.5em; }
+.vin { display: flex; align-items: center; gap: 6px; font-family: var(--display); font-size: 20px; flex-wrap: wrap; }
+.vin input { width: 4.2em; font: inherit; font-size: 18px; padding: 4px 8px; border: 2px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); text-align: center; }
+.small { font-size: 14px; }
+[hidden] { display: none !important; }
+p.big { font-size: 21px; line-height: 1.5; }
+h1.big { font-size: clamp(28px, 6vw, 38px); }
+.graph.mini { max-width: 340px; width: 100%; margin: 0 auto; }
+.graph.mid { max-width: 420px; width: 100%; margin: 0 auto; }
+.bcap { font-family: var(--display); font-weight: 700; font-size: 22px; text-align: center; color: var(--accent); min-height: 1.4em; }
+.notes { background: var(--accent-soft); border-radius: 10px; padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+.notes h2 { font-family: var(--display); font-size: 20px; margin: 0; }
+.checks { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 8px; }
+.checks label { display: flex; align-items: center; gap: 10px; background: var(--paper); border: 1px solid var(--line); border-radius: 8px; padding: 8px 12px; cursor: pointer; }
+.checks input { width: 20px; height: 20px; accent-color: var(--good); }
+.finish { display: flex; align-items: center; gap: 16px; background: var(--good-soft); border: 2px solid var(--good); border-radius: 10px; padding: 16px; }
+.finish b { display: block; font-family: var(--display); font-size: 24px; color: var(--good); }
+.badge { flex: none; width: 56px; height: 56px; border-radius: 50%; background: var(--good); color: var(--paper); display: grid; place-items: center; font-size: 32px; font-weight: 700; }
+@media (prefers-reduced-motion: no-preference) { .step { animation: in .25s ease-out; } @keyframes in { from { opacity: .4; transform: translateY(6px); } } }
+
+.btn.sm { font-size: 15px; padding: 8px 18px; }
+.pat { border-collapse: collapse; width: 100%; max-width: 460px; font-size: 18px; }
+.pat th, .pat td { border: 1px solid var(--line); padding: 8px 12px; text-align: left; background: var(--paper); }
+.pat th { background: var(--accent-soft); font-family: var(--display); font-size: 15px; }
+.pat input { width: 4em; font: inherit; padding: 2px 6px; border: 2px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); text-align: center; }
+.pat input.good, .vin input.good { border-color: var(--good); background: var(--good-soft); }
+.pat input.badin { border-color: var(--bad); background: var(--bad-soft); }
+.legend .ov::before { border-top: 3px dashed var(--over); }
+.legend .upk::before { border-top: 3px dashed var(--up); }
+.patline { font-family: var(--display); font-size: 18px; text-align: center; max-width: none; }
+.opt.sel { border-color: var(--accent); background: var(--accent-soft); }
+canvas.tap { cursor: crosshair; touch-action: manipulation; }
+.plotbox { width: 100%; max-width: min(680px, calc(100vh - 130px)); margin: 0 auto; }
+.plotbox canvas { max-width: 100%; }
+html, body { overflow-x: clip; }
+.plotrow { display: flex; flex-direction: column; gap: 16px; align-items: center; }
+.plotrow.haspanel { width: min(1080px, calc(100vw - 32px)); position: relative; left: 50%; transform: translateX(-50%); }
+.mult { background: var(--accent-soft); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 10px; width: 100%; max-width: 460px; }
+.mult h3 { font-family: var(--display); font-size: 20px; margin: 0; }
+.mult .pat { font-size: 16px; }
+.mult .pat td, .mult .pat th { padding: 6px 8px; }
+.mult .pat input { width: 3.6em; }
+@media (min-width: 900px) {
+  .plotrow.haspanel { flex-direction: row; align-items: flex-start; justify-content: center; }
+  .plotrow.haspanel .plotbox { flex: 0 1 auto; width: 100%; margin: 0; }
+  .mult { flex: 0 0 340px; }
+}
+.ploteq { font-family: var(--display); font-weight: 700; font-size: clamp(22px, 5vw, 30px); text-align: center; padding: 4px 0 8px; }
+.plothint { font-size: 15px; color: var(--muted); text-align: center; padding-bottom: 6px; }
+.rule.steps span { line-height: 1.6; }
+/* 4-3 additions */
+.ca { color: var(--accent); }
+.cb { color: var(--over); }
+.cc { color: var(--up); }
+.bxrow { display: flex; align-items: center; gap: 8px; font-family: var(--display); font-size: 20px; flex-wrap: wrap; }
+.bxrow input, .frac input { width: 4.2em; font: inherit; font-size: 18px; padding: 4px 8px; border: 2px solid var(--line); border-radius: 6px; background: var(--paper); color: var(--ink); text-align: center; }
+.bxrow input.good, .frac input.good { border-color: var(--good); background: var(--good-soft); }
+.bxrow input.badin, .frac input.badin { border-color: var(--bad); background: var(--bad-soft); }
+.frac { display: inline-flex; flex-direction: column; align-items: center; gap: 4px; vertical-align: middle; }
+.frac > span:first-child { border-bottom: 2.5px solid var(--ink); padding: 0 6px 4px; }
+.work { background: var(--paper); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; display: flex; flex-direction: column; gap: 8px; font-family: var(--display); font-size: 19px; }
+.work .lbl { font-family: var(--body); font-size: 15px; color: var(--muted); }
+.work .ans { color: var(--good); font-weight: 700; }
+.isit { display: grid; gap: 4px; }
+.isit .q h2 { font-size: 21px; }
+.tag { display: inline-block; font-family: var(--display); font-size: 13px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; color: var(--accent); background: var(--accent-soft); border-radius: 999px; padding: 3px 10px; align-self: flex-start; }
+.vbig { font-family: var(--display); font-weight: 700; font-size: 26px; color: var(--good); text-align: center; }
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div class="lesson">4.3 · Finding the Vertex from Standard Form</div>
+    <div class="dots" id="dots"></div>
+  </header>
+  <main id="step" class="step" style="display:flex;flex-direction:column;gap:16px"></main>
+  <div class="nav">
+    <button class="btn ghost" id="back">← Back</button>
+    <button class="btn" id="next">Next →</button>
+  </div>
+</div>
+
+<script>
+// ---------- helpers ----------
+const M = v => v < 0 ? "−" + (-v) : String(v);           // number with a real minus sign
+function css(n) { return getComputedStyle(document.documentElement).getPropertyValue(n).trim(); }
+function parseNum(s) {
+  s = String(s).trim().replace(/[−–]/g, "-").replace(/\s+/g, "");
+  if (s === "") return NaN;
+  if (s.includes("/")) { const [p, q] = s.split("/"); return +p / +q; }
+  return +s;
+}
+// standard form, colored: y = ax² + bx + c
+function stdHTML(a, b, c, color = true) {
+  const w = (cls, t) => color ? `<span class="${cls}">${t}</span>` : t;
+  let s = "y = " + w("ca", a === 1 ? "" : a === -1 ? "−" : M(a)) + "x²";
+  if (b) s += ` ${b > 0 ? "+" : "−"} ` + w("cb", Math.abs(b) === 1 ? "" : Math.abs(b)) + "x";
+  if (c) s += ` ${c > 0 ? "+" : "−"} ` + w("cc", Math.abs(c));
+  return s;
+}
+const vx = (a, b) => -b / (2 * a);
+const fy = (a, b, c, x) => a * x * x + b * x + c;
+const B = (i, label) => `<input data-i="${i}" inputmode="text" autocomplete="off" aria-label="${label}">`;
+
+// ---------- graph ----------
+// o: { a, b, c, axis: true, vertex: true }
+function draw(cv, o) {
+  const dpr = window.devicePixelRatio || 1, r = cv.getBoundingClientRect();
+  const W = Math.max(200, r.width), H = Math.max(200, r.height);
+  cv.width = W * dpr; cv.height = H * dpr;
+  const g = cv.getContext("2d"); g.setTransform(dpr, 0, 0, dpr, 0, 0);
+  const R = 10, sx = x => (x + R) / (2 * R) * W, sy = y => H - (y + R) / (2 * R) * H;
+  g.fillStyle = css("--paper"); g.fillRect(0, 0, W, H);
+  g.lineWidth = 1; g.strokeStyle = css("--grid");
+  for (let i = -R; i <= R; i++) { g.beginPath(); g.moveTo(sx(i), 0); g.lineTo(sx(i), H); g.moveTo(0, sy(i)); g.lineTo(W, sy(i)); g.stroke(); }
+  g.strokeStyle = css("--axis"); g.lineWidth = 1.5;
+  g.beginPath(); g.moveTo(sx(0), 0); g.lineTo(sx(0), H); g.moveTo(0, sy(0)); g.lineTo(W, sy(0)); g.stroke();
+  g.fillStyle = css("--muted"); g.font = "11px system-ui, sans-serif"; g.textAlign = "center"; g.textBaseline = "top";
+  for (let i = -R + 2; i < R; i += 2) if (i) g.fillText(i, sx(i), sy(0) + 3);
+  g.textAlign = "right"; g.textBaseline = "middle";
+  for (let i = -R + 2; i < R; i += 2) if (i) g.fillText(i, sx(0) - 4, sy(i));
+  const { a, b, c } = o, h = vx(a, b), k = fy(a, b, c, h);
+  if (o.axis) {
+    g.save(); g.strokeStyle = css("--over"); g.lineWidth = 2.5; g.setLineDash([7, 6]);
+    g.beginPath(); g.moveTo(sx(h), 0); g.lineTo(sx(h), H); g.stroke(); g.restore();
+  }
+  g.save(); g.strokeStyle = css("--accent"); g.lineWidth = 3.5; g.beginPath(); let first = true;
+  for (let px = 0; px <= W; px++) {
+    const x = px / W * 2 * R - R, y = fy(a, b, c, x);
+    if (y > R + 2 || y < -R - 2) { first = true; continue; }
+    first ? g.moveTo(px, sy(y)) : g.lineTo(px, sy(y)); first = false;
+  }
+  g.stroke(); g.restore();
+  if (o.vertex) {
+    g.fillStyle = css("--good"); g.beginPath(); g.arc(sx(h), sy(k), 7, 0, 7); g.fill();
+    g.font = "bold 15px system-ui, sans-serif"; g.fillStyle = css("--ink");
+    g.textAlign = h > 4 ? "right" : "left"; g.textBaseline = k > 7 ? "top" : "bottom";
+    g.fillText(`(${M(h)}, ${M(k)})`, sx(h) + (h > 4 ? -10 : 10), sy(k) + (k > 7 ? 8 : -8));
+  }
+}
+function graphBox(el, o, legend) {
+  const d = document.createElement("div"); d.className = "graph mid";
+  d.innerHTML = `<canvas></canvas>${legend ? `<div class="legend">${legend}</div>` : ""}`;
+  el.appendChild(d);
+  const cv = d.querySelector("canvas");
+  window.__redraw = () => draw(cv, o); window.__redraw();
+}
+
+// ---------- question widgets ----------
+function question(el, prompt, options, correct, why, onRight, wrongMsg) {
+  const q = document.createElement("div"); q.className = "q";
+  q.innerHTML = `<h2>${prompt}</h2><div class="opts"></div><div class="fb" aria-live="polite"></div>`;
+  const opts = q.querySelector(".opts"), fb = q.querySelector(".fb");
+  let done = false;
+  options.forEach(o => {
+    const b = document.createElement("button"); b.className = "opt"; b.textContent = o;
+    b.onclick = () => {
+      opts.querySelectorAll(".opt").forEach(x => x.classList.remove("wrong"));
+      if (o === correct) { b.classList.add("right"); fb.className = "fb right"; fb.textContent = "Yes! " + why; if (!done) { done = true; onRight && onRight(); } }
+      else { b.classList.add("wrong"); fb.className = "fb wrong"; fb.textContent = wrongMsg || "Not quite. Try another answer."; }
+    };
+    opts.appendChild(b);
+  });
+  el.appendChild(q);
+  return q;
+}
+
+// fill-in boxes: html holds inputs made with B(i); answers[i] is the number for box i
+function boxes(el, title, html, answers, hint, why, onRight) {
+  const q = document.createElement("div"); q.className = "q";
+  q.innerHTML = `<h2>${title}</h2>${html}<div><button class="btn sm">Check</button></div><div class="fb" aria-live="polite"></div>`;
+  const fb = q.querySelector(".fb"); let done = false;
+  q.querySelector(".btn").onclick = () => {
+    let ok = true;
+    q.querySelectorAll("input[data-i]").forEach(inp => {
+      const good = Math.abs(parseNum(inp.value) - answers[+inp.dataset.i]) < 1e-9;
+      inp.classList.toggle("good", good); inp.classList.toggle("badin", !good); ok = ok && good;
+    });
+    fb.className = "fb " + (ok ? "right" : "wrong");
+    fb.textContent = ok ? "Yes! " + why : "Not yet. " + hint;
+    if (ok && !done) { done = true; onRight && onRight(); }
+  };
+  q.addEventListener("keydown", e => { if (e.key === "Enter" && e.target.matches("input")) q.querySelector(".btn").click(); });
+  el.appendChild(q);
+  return q;
+}
+function addHTML(el, html) { const d = document.createElement("div"); d.innerHTML = html; while (d.firstChild) el.appendChild(d.firstChild); }
+
+// ---------- Part 1: what is standard form ----------
+function stepWhat(el) {
+  el.innerHTML = `<h1 class="big">What is standard form?</h1>
+    <p class="big">A quadratic is in <b>standard form</b> when it looks like this:</p>
+    <div class="eq">y = <span class="ca">a</span>x² + <span class="cb">b</span>x + <span class="cc">c</span></div>
+    <div class="rule">
+      <div><b>y is by itself</b><span>y is alone on one side of the equal sign</span></div>
+      <div><b>In order</b><span>the x² term first, then the x term, then the number</span></div>
+      <div><b><span class="ca">a</span></b><span>the number in front of x² (it can't be 0)</span></div>
+      <div><b><span class="cb">b</span></b><span>the number in front of x</span></div>
+      <div><b><span class="cc">c</span></b><span>the number by itself (the constant)</span></div>
+    </div>
+    <div class="work"><span class="lbl">Example</span>
+      <div>${stdHTML(2, -12, 1)}</div>
+      <div><span class="ca">a = 2</span> &nbsp; <span class="cb">b = −12</span> &nbsp; <span class="cc">c = 1</span></div>
+      <span class="lbl">The sign in front of a number goes with it. That's why b = −12, not 12.</span>
+    </div>`;
+  window.__redraw = null;
+  question(el, `In ${stdHTML(3, -5, 4, false)}, what is b?`, ["5", "−5", "3", "4"], "−5",
+    "The minus sign goes with the 5, so b = −5.",
+    () => question(el, `In y = x² + 7, what is b?`, ["0", "1", "7"], "0",
+      "There is no x term, so b = 0. A missing term means that number is 0. It is still in standard form!",
+      () => question(el, `In y = x² + 7, what is a?`, ["0", "1", "7"], "1",
+        "When there is no number in front of x², a = 1.")),
+    "Not quite. Look at the number in front of x, and keep its sign.");
+}
+
+// ---------- Part 2: is it in standard form? ----------
+const ISIT = [
+  [`y = 3x² + 5x − 2`, "Yes", "It goes x², then x, then the number, and y is by itself."],
+  [`y = 4x − x² + 7`, "No", "The x² term is not first. In standard form it would be y = −x² + 4x + 7."],
+  [`y = −2x² + 9`, "Yes", "The x term is missing, so b = 0. The terms that are there are in order."],
+  [`y = (x − 3)² + 1`, "No", "This is vertex form, not standard form. Standard form has no parentheses."],
+  [`y = 6 + 2x + x²`, "No", "It is backwards. In standard form it would be y = x² + 2x + 6."],
+  [`y = x² − 8x`, "Yes", "The number is missing, so c = 0. The terms are in order."],
+];
+function stepIsIt(el) {
+  el.innerHTML = `<h1>Is it in standard form?</h1>
+    <p>For each equation, decide: is it in standard form, <b>y = ax² + bx + c</b>? Answer them in order.</p>
+    <div class="isit" id="list"></div>`;
+  window.__redraw = null;
+  const list = el.querySelector("#list");
+  const ask = i => {
+    if (i >= ISIT.length) {
+      addHTML(list, `<div class="rule" style="margin-top:12px"><div><b>Check for</b><span>y by itself · x² first · then x · then the number · no parentheses</span></div></div>`);
+      return;
+    }
+    const [eq, ans, why] = ISIT[i];
+    question(list, `${i + 1}.&nbsp; ${eq}`, ["Yes", "No"], ans, why, () => ask(i + 1),
+      "Not quite. Check the order: x² term, then x term, then the number. And no parentheses.");
+  };
+  ask(0);
+}
+
+// ---------- Part 3: putting it in standard form ----------
+function stepHowTo(el) {
+  el.innerHTML = `<h1>How to put it in standard form</h1>
+    <div class="rule steps">
+      <div><b>1. Get y by itself</b><span>y alone on one side</span></div>
+      <div><b>2. Combine like terms</b><span>add x terms together, add numbers together</span></div>
+      <div><b>3. Put it in order</b><span>x² term, then x term, then the number</span></div>
+    </div>
+    <p class="muted">The sign in front of a term moves with it, like a backpack.</p>
+    <div class="work"><span class="tag">Example 1</span>
+      <div>y = 5x − 3 + 2x²</div>
+      <span class="lbl">Find each term (with its sign): x² term is <b>+2x²</b>, x term is <b>+5x</b>, number is <b>−3</b>.</span>
+      <div class="ans">y = 2x² + 5x − 3</div>
+    </div>
+    <div class="work"><span class="tag">Example 2</span>
+      <div>y = 4x + x² − 1 + 3x</div>
+      <span class="lbl">Combine like terms: 4x + 3x = 7x</span>
+      <div>y = x² + 7x − 1 &nbsp;<span class="lbl">(put in order)</span></div>
+      <div class="ans">y = x² + 7x − 1</div>
+    </div>`;
+  window.__redraw = null;
+  question(el, "Put y = 9 − x² + 2x in standard form.", ["y = 9x² − x + 2", "y = −x² + 2x + 9", "y = x² + 2x + 9"], "y = −x² + 2x + 9",
+    "The −x² keeps its minus sign when it moves to the front.",
+    null, "Not quite. Move each term with its sign: −x², +2x, +9.");
+}
+
+function stepPutIn(el, [eq, a, b, c], n) {
+  el.innerHTML = `<h1>Your turn ${n} of 2: put it in standard form</h1>
+    <div class="eq">${eq}</div>`;
+  window.__redraw = null;
+  boxes(el, "Fill in the boxes.",
+    `<p class="small muted">Type a number in each box. Use − for negatives. If there is no number in front of x², type 1.</p>
+     <div class="bxrow">y = ${B(0, "a")} x² + ${B(1, "b")} x + ${B(2, "c")}</div>`,
+    [a, b, c], "Find the x² term, the x term, and the number. Combine like terms, and keep each sign with its term.",
+    `In standard form: ${stdHTML(a, b, c, false)}. So a = ${M(a)}, b = ${M(b)}, c = ${M(c)}.`);
+}
+
+// ---------- Part 4: x of the vertex ----------
+function stepXRule(el) {
+  el.innerHTML = `<h1>Finding the x value of the vertex</h1>
+    <p>When an equation is in standard form, you can find the x value of the vertex with this formula:</p>
+    <div class="eq">x = <span class="frac"><span>−<span class="cb">b</span></span><span>2<span class="ca">a</span></span></span></div>
+    <div class="rule">
+      <div><b>−b</b><span>means the <b>opposite</b> of b. If b = −6, then −b = 6.</span></div>
+      <div><b>2a</b><span>means 2 times a</span></div>
+      <div><b>Why it works</b><span>the vertex sits on the line of symmetry, right in the middle of the parabola</span></div>
+    </div>
+    <div class="work"><span class="tag">Example</span>
+      <div>${stdHTML(1, -6, 5)}</div>
+      <div><span class="ca">a = 1</span> &nbsp; <span class="cb">b = −6</span></div>
+      <div>x = <span class="frac"><span>−(−6)</span><span>2(1)</span></span> = <span class="frac"><span>6</span><span>2</span></span> = <span class="ans">3</span></div>
+      <span class="lbl">The vertex is on the line x = 3 (the dashed line).</span>
+    </div>`;
+  graphBox(el, { a: 1, b: -6, c: 5, axis: true }, `<span>y = x² − 6x + 5</span><span class="ov">line of symmetry x = 3</span>`);
+  question(el, "If b = 8, what is −b?", ["8", "−8", "16"], "−8", "−b is the opposite of b. The opposite of 8 is −8.",
+    () => question(el, "If b = −10, what is −b?", ["−10", "10", "−20"], "10", "The opposite of −10 is 10. Two negatives make a positive.",
+      () => question(el, "If a = 3, what is 2a?", ["5", "6", "32"], "6", "2a means 2 × 3 = 6."),
+      "Not quite. −b means the opposite of b."),
+    "Not quite. −b means the opposite of b.");
+}
+
+function stepXBoxes(el, [a, b, c], n) {
+  const x = vx(a, b);
+  el.innerHTML = `<h1>Fill in the boxes ${n} of 2: find x</h1>
+    <div class="eq">${stdHTML(a, b, c)}</div>`;
+  window.__redraw = null;
+  boxes(el, "Find the x value of the vertex.",
+    `<div class="bxrow">a = ${B(0, "a")} &nbsp; b = ${B(1, "b")}</div>
+     <div class="bxrow">x = <span class="frac"><span>−b</span><span>2a</span></span> =
+       <span class="frac"><span>${B(2, "negative b")}</span><span>${B(3, "2 times a")}</span></span> = ${B(4, "x")}</div>`,
+    [a, b, -b, 2 * a, x],
+    "Top box: the opposite of b. Bottom box: 2 times a. Then divide.",
+    `x = ${M(-b)} ÷ ${M(2 * a)} = ${M(x)}. The x value of the vertex is ${M(x)}.`);
+}
+
+function stepXOwn(el, [a, b, c], n) {
+  const x = vx(a, b);
+  el.innerHTML = `<h1>On your own ${n} of 2: find x</h1>
+    <div class="eq">${stdHTML(a, b, c)}</div>
+    <p class="muted">Use x = −b / 2a. Show your work in your notes.</p>`;
+  window.__redraw = null;
+  boxes(el, "What is the x value of the vertex?", `<div class="bxrow">x = ${B(0, "x")}</div>`, [x],
+    `Find a and b first. Then x = (opposite of b) ÷ (2 × a). Here a = ${M(a)}.`,
+    `a = ${M(a)}, b = ${M(b)}, so x = ${M(-b)} ÷ ${M(2 * a)} = ${M(x)}.`);
+}
+
+// ---------- Part 5: y of the vertex ----------
+function stepYRule(el) {
+  el.innerHTML = `<h1>Finding the y value of the vertex</h1>
+    <p class="big">Once you know x, <b>plug it into the equation</b> to get y.</p>
+    <div class="work"><span class="tag">Example</span>
+      <div>${stdHTML(1, -6, 5)} &nbsp;<span class="lbl">and we found x = 3</span></div>
+      <div>y = (3)² − 6(3) + 5</div>
+      <div>y = 9 − 18 + 5</div>
+      <div>y = <span class="ans">−4</span></div>
+      <div class="vbig">Vertex: (3, −4)</div>
+    </div>
+    <div class="rule">
+      <div><b>Use parentheses</b><span>put x in parentheses when you plug it in</span></div>
+      <div><b>Square first</b><span>then multiply, then add and subtract</span></div>
+      <div><b>Negative squared</b><span>is positive: (−4)² = 16</span></div>
+    </div>`;
+  graphBox(el, { a: 1, b: -6, c: 5, axis: true, vertex: true }, `<span>y = x² − 6x + 5</span><span class="ov">x = 3</span>`);
+  question(el, "What is (−4)²?", ["−16", "16", "−8", "8"], "16", "(−4)(−4) = 16. A negative times a negative is positive.",
+    () => question(el, "What is 2(−3)²?", ["−18", "18", "36"], "18", "Square first: (−3)² = 9. Then 2 × 9 = 18.", null,
+      "Not quite. Square first, then multiply by 2."),
+    "Not quite. (−4)² means (−4)(−4).");
+}
+
+// plug-in boxes: y = a(x)² + b(x) + c
+function stepYBoxes(el, [a, b, c], n) {
+  const x = vx(a, b), y = fy(a, b, c, x);
+  const coefA = a === 1 ? "" : a === -1 ? "−" : M(a), bSign = b < 0 ? "−" : "+", bAbs = Math.abs(b);
+  el.innerHTML = `<h1>Fill in the boxes ${n} of 2: find y</h1>
+    <div class="eq">${stdHTML(a, b, c)}</div>
+    <p>You found <b>x = ${M(x)}</b>. Plug it in to find y.</p>`;
+  window.__redraw = null;
+  boxes(el, "Find the y value of the vertex.",
+    `<p class="small muted">Type each part with its sign, like −32.</p>
+     <div class="bxrow">y = ${coefA}( ${B(0, "x")} )² ${bSign} ${bAbs}( ${B(1, "x")} ) ${c < 0 ? "−" : "+"} ${Math.abs(c)}</div>
+     <div class="bxrow">y = ${B(2, "first term")} + ${B(3, "second term")} ${c < 0 ? "−" : "+"} ${Math.abs(c)}</div>
+     <div class="bxrow">y = ${B(4, "y")}</div>
+     <div class="bxrow">Vertex: ( ${M(x)} , ${B(5, "vertex y")} )</div>`,
+    [x, x, a * x * x, b * x, y, y],
+    `Put ${M(x)} in both boxes on the first line. Then ${coefA || ""}(${M(x)})² = ? and ${M(b)} × ${M(x)} = ? Square first!`,
+    `y = ${M(a * x * x)} + ${b * x < 0 ? "(" + M(b * x) + ")" : M(b * x)} ${c < 0 ? "−" : "+"} ${Math.abs(c)} = ${M(y)}. The vertex is (${M(x)}, ${M(y)}).`);
+}
+
+function stepYOwn(el, [a, b, c], n) {
+  const x = vx(a, b), y = fy(a, b, c, x);
+  el.innerHTML = `<h1>On your own ${n} of 2: find y</h1>
+    <div class="eq">${stdHTML(a, b, c)}</div>
+    <p>You found <b>x = ${M(x)}</b>. Plug it in to find y. Show your work in your notes.</p>`;
+  window.__redraw = null;
+  boxes(el, "What is the vertex?", `<div class="bxrow">Vertex: ( ${M(x)} , ${B(0, "y")} )</div>`, [y],
+    `Plug in x = ${M(x)}: y = ${a === 1 ? "" : a === -1 ? "−" : M(a)}(${M(x)})² ${b < 0 ? "−" : "+"} ${Math.abs(b)}(${M(x)}) ${c < 0 ? "−" : "+"} ${Math.abs(c)}. Square first!`,
+    `y = ${M(a * x * x)} + ${b * x < 0 ? "(" + M(b * x) + ")" : M(b * x)} ${c < 0 ? "−" : "+"} ${Math.abs(c)} = ${M(y)}. The vertex is (${M(x)}, ${M(y)}).`);
+}
+
+// ---------- Part 6: all on your own ----------
+function stepFinal(el) {
+  const a = 2, b = 8, c = -1, x = vx(a, b), y = fy(a, b, c, x);
+  el.innerHTML = `<h1>All on your own</h1>
+    <div class="eq">y = 8x + 2x² − 1</div>
+    <p>Find the vertex. Show all your work in your notes.</p>
+    <div id="more"></div>`;
+  window.__redraw = null;
+  const more = el.querySelector("#more");
+  more.style.cssText = "display:flex;flex-direction:column;gap:16px";
+  boxes(more, "1. Write it in standard form.",
+    `<div class="bxrow">y = ${B(0, "a")} x² + ${B(1, "b")} x + ${B(2, "c")}</div>`, [a, b, c],
+    "Put the x² term first, then the x term, then the number.",
+    "y = 2x² + 8x − 1, so a = 2, b = 8, c = −1.",
+    () => boxes(more, "2. Find the vertex.",
+      `<div class="bxrow">Vertex: ( ${B(0, "x")} , ${B(1, "y")} )</div>`, [x, y],
+      "x = −b / 2a. Then plug x into the equation to get y.",
+      `x = −8 ÷ 4 = −2, and y = 2(−2)² + 8(−2) − 1 = 8 − 16 − 1 = −9. The vertex is (−2, −9).`,
+      () => graphBox(more, { a, b, c, axis: true, vertex: true }, `<span>y = 2x² + 8x − 1</span><span class="ov">x = −2</span>`)));
+}
+
+function stepEnd(el) {
+  el.innerHTML = `<h1>Almost done!</h1>
+    <p>You can now find the vertex of any parabola in standard form.</p>
+    <div class="rule">
+      <div><b>Standard form</b><span>y = ax² + bx + c</span></div>
+      <div><b>x of the vertex</b><span>x = −b / 2a</span></div>
+      <div><b>y of the vertex</b><span>plug x into the equation</span></div>
+    </div>
+    <div class="notes">
+      <h2>Make sure your notes are filled out</h2>
+      <p>Check off each part of your <b>4-3 Notes Finding Vertex from Standard Form</b> sheet when it is complete.</p>
+      <div class="checks" id="checks"></div>
+    </div>
+    <div class="finish" id="done" hidden>
+      <div class="badge" aria-hidden="true">✓</div>
+      <div><b>You are done!</b><span>Show your teacher your completed notes.</span></div>
+    </div>
+    <p class="muted">Need to fill something in? Tap any dot at the top to go back to that step.</p>`;
+  const parts = ["Part 1: What is standard form?", "Part 2: Is it in standard form?", "Part 3: Putting it in standard form", "Part 4: Finding x", "Part 5: Finding y", "Part 6: All on your own"];
+  const box = el.querySelector("#checks"), done = el.querySelector("#done");
+  const upd = () => { done.hidden = [...box.querySelectorAll("input")].some(c => !c.checked); };
+  parts.forEach((p, i) => { const l = document.createElement("label"); l.innerHTML = `<input type="checkbox" id="np${i}"> ${p}`; l.querySelector("input").onchange = upd; box.appendChild(l); });
+  window.__redraw = null;
+}
+
+const PUTIN = [["y = 7 − 3x + x²", 1, -3, 7], ["y = 6x + 2 − 4x² + x", -4, 7, 2]];
+const XBOX = [[1, 8, 3], [2, -12, 1]];
+const XOWN = [[-1, 6, -4], [3, 12, 5]];
+const steps = [
+  stepWhat, stepIsIt, stepHowTo,
+  ...PUTIN.map((e, i) => el => stepPutIn(el, e, i + 1)),
+  stepXRule,
+  ...XBOX.map((e, i) => el => stepXBoxes(el, e, i + 1)),
+  ...XOWN.map((e, i) => el => stepXOwn(el, e, i + 1)),
+  stepYRule,
+  ...XBOX.map((e, i) => el => stepYBoxes(el, e, i + 1)),
+  ...XOWN.map((e, i) => el => stepYOwn(el, e, i + 1)),
+  stepFinal, stepEnd];
+
+// ---------- stepper ----------
+let cur = 0;
+const main = document.getElementById("step"), dots = document.getElementById("dots"), back = document.getElementById("back"), next = document.getElementById("next");
+steps.forEach((_, i) => { const d = document.createElement("button"); d.className = "dot"; d.setAttribute("aria-label", "Step " + (i + 1)); d.onclick = () => go(i); dots.appendChild(d); });
+function go(i) {
+  cur = Math.max(0, Math.min(steps.length - 1, i));
+  main.innerHTML = ""; main.classList.remove("step"); void main.offsetWidth; main.classList.add("step");
+  steps[cur](main);
+  [...dots.children].forEach((d, j) => { d.className = "dot" + (j === cur ? " on" : j < cur ? " done" : ""); });
+  back.disabled = cur === 0; next.disabled = cur === steps.length - 1;
+  window.scrollTo({ top: 0 });
+}
+back.onclick = () => go(cur - 1);
+next.onclick = () => go(cur + 1);
+window.addEventListener("resize", () => window.__redraw && window.__redraw());
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => window.__redraw && window.__redraw());
+new MutationObserver(() => window.__redraw && window.__redraw()).observe(document.documentElement, { attributes: true, attributeFilter: ["data-theme"] });
+go(0);
+</script>
+</body>
+</html>
